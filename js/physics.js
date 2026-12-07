@@ -44,8 +44,9 @@
         if (hit.ny < -0.65) {
           player.grounded = true;
           player.coyoteTimer = 0.09;
-          if (p.dx) {
-            player.x += p.dx;
+          if (p.dx || p.dy) {
+            player.x += p.dx || 0;
+            if (p.dy > 0) player.y += p.dy;
             player.platformCarryVx = p.vx || 0;
           }
         }
@@ -88,6 +89,7 @@
             if (dir === -1) {
               c.grounded = true;
               if (p.dx) c.x += p.dx;
+              if (p.dy > 0) c.y += p.dy;
               // Apply surface friction scaled by crate weight/friction
               const relVx = c.vx - (p.vx || 0);
               const frictionFactor = Math.pow(c.surfaceFriction, dt * 60);

@@ -437,14 +437,6 @@
       this.player.applyInput(this.input, this.ropeManager.ropes.length > 0, dt);
       this.input.jumpPressed = false;
 
-      // Update kinematic platforms & moving anchors
-      for (let i = 0; i < this.platforms.length; i++) {
-        this.platforms[i].update(dt);
-      }
-      for (let i = 0; i < this.anchors.length; i++) {
-        this.anchors[i].update(dt);
-      }
-
       const subDt = dt / Config.SUBSTEPS;
       const impulseMap = new Map();
 
@@ -457,6 +449,14 @@
       };
 
       for (let step = 0; step < Config.SUBSTEPS; step++) {
+        // Advance kinematic platforms and moving anchors per substep for accurate carry & rope transfer
+        for (let i = 0; i < this.platforms.length; i++) {
+          this.platforms[i].update(subDt);
+        }
+        for (let i = 0; i < this.anchors.length; i++) {
+          this.anchors[i].update(subDt);
+        }
+
         Physics.integrateBody(this.player, subDt);
         for (let i = 0; i < this.crates.length; i++) {
           Physics.integrateBody(this.crates[i], subDt);

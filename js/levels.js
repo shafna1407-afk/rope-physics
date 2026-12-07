@@ -162,7 +162,7 @@
       ],
       anchors: [
         { id: 'L5_A1', x: 630, y: 210, kind: 'fixed', label: 'A1' },
-        { id: 'L5_A2', x: 870, y: 115, kind: 'fixed', label: 'A2' },
+        { id: 'L5_A2', x: 870, y: 155, kind: 'fixed', label: 'A2' },
       ],
       crates: [
         { id: 'L5_C1', x: 200, y: 422, w: 38, h: 38, mass: 0.65, surfaceFriction: 0.92 },
@@ -205,7 +205,7 @@
       ],
       anchors: [
         { id: 'L6_A1', x: 290, y: 175, kind: 'fixed', label: 'A1' },
-        { id: 'L6_A2', x: 575, y: 155, kind: 'fixed', label: 'A2' },
+        { id: 'L6_A2', x: 575, y: 140, kind: 'fixed', label: 'A2' },
         { id: 'L6_A3', x: 895, y: 165, kind: 'fixed', label: 'A3' },
         { id: 'L6_A4', x: 1085, y: 165, kind: 'fixed', label: 'A4' },
       ],
@@ -252,7 +252,7 @@
       anchors: [
         { id: 'L7_A1', x: 320, y: 140, kind: 'fixed', label: 'A1' },
         { id: 'L7_M1', x: 670, y: 165, endX: 910, endY: 165, speed: 1.1, kind: 'moving', label: 'M1' },
-        { id: 'L7_A2', x: 1080, y: 130, kind: 'fixed', label: 'A2' },
+        { id: 'L7_A2', x: 1080, y: 155, kind: 'fixed', label: 'A2' },
         { id: 'L7_M2', x: 1425, y: 165, endX: 1515, endY: 165, speed: 1.3, kind: 'moving', label: 'M2' },
         { id: 'L7_A3', x: 1685, y: 165, kind: 'fixed', label: 'A3' },
       ],
