@@ -286,6 +286,22 @@
       ctx.arc(pB.x, pB.y, 4, 0, Math.PI * 2);
       ctx.fill();
 
+      // Subtle in-world length & state pill on selected rope
+      if (isSelected) {
+        const midX = (pA.x + pB.x) * 0.5;
+        const midY = (pA.y + pB.y) * 0.5 - 12;
+        const label = `${Math.round(this.restLength)}px · ${this.getStateLabel()}`;
+        ctx.font = 'bold 10px Consolas, monospace';
+        const tw = ctx.measureText(label).width + 10;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctx.beginPath();
+        ctx.roundRect(midX - tw * 0.5, midY - 10, tw, 15, 4);
+        ctx.fill();
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, midX, midY + 1);
+      }
+
       ctx.restore();
     }
   }

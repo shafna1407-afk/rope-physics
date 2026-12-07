@@ -549,6 +549,18 @@
       const goalUnlocked = !this.level.goalRequiresAllPlates || allPlatesActive;
       this.goal.draw(ctx, this.elapsed, goalUnlocked);
 
+      // Subtle player attach-range ring
+      if (this.state === 'PLAYING') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.player.x, this.player.y, Config.ROPE.ATTACH_RANGE, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([8, 10]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Aim preview dashed line to hovered anchor/crate
       if (this.hoveredTarget && this.state === 'PLAYING') {
         ctx.save();
