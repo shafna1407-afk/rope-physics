@@ -514,6 +514,27 @@
       this.player.updateVisuals(dt, this.hoveredTarget);
       this.camera.follow(this.player.x, this.player.y, this.player.vx, this.player.vy, dt);
 
+      // Keep player and crates inside horizontal level bounds
+      const b = this.level.bounds;
+      if (this.player.x < b.minX + this.player.radius) {
+        this.player.x = b.minX + this.player.radius;
+        if (this.player.vx < 0) this.player.vx = 0;
+      } else if (this.player.x > b.maxX - this.player.radius) {
+        this.player.x = b.maxX - this.player.radius;
+        if (this.player.vx > 0) this.player.vx = 0;
+      }
+
+      for (let i = 0; i < this.crates.length; i++) {
+        const c = this.crates[i];
+        if (c.x < b.minX) {
+          c.x = b.minX;
+          if (c.vx < 0) c.vx = 0;
+        } else if (c.x + c.w > b.maxX) {
+          c.x = b.maxX - c.w;
+          if (c.vx > 0) c.vx = 0;
+        }
+      }
+
       // Check hazards & out-of-bounds
       for (let i = 0; i < this.hazards.length; i++) {
         if (this.hazards[i].hitsPlayer(this.player)) {
@@ -546,7 +567,12 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      if (!this.level) return;
+      if (!this.level) {
+        this.drawMenuBackdrop(ctx, w, h);
+        return;
+      }
+
+      this.drawParallaxBackdrop(ctx, w, h);
 
       this.camera.apply(ctx);
 
@@ -595,14 +621,29 @@
 
       // Aim preview dashed line to hovered anchor/crate
       if (this.hoveredTarget && this.state === 'PLAYING') {
+        const isAttached = this.ropeManager.findRopeByTarget(this.hoveredTarget.ref) !== -1;
         ctx.save();
         ctx.beginPath();
         ctx.setLineDash([6, 6]);
         ctx.moveTo(this.player.x, this.player.y);
         ctx.lineTo(this.hoveredTarget.x, this.hoveredTarget.y);
-        ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+        ctx.strokeStyle = isAttached ? 'rgba(248, 113, 113, 0.7)' : 'rgba(224, 242, 254, 0.6)';
         ctx.lineWidth = 2;
         ctx.stroke();
+        ctx.setLineDash([]);
+
+        const tag = isAttached ? 'DETACH [Click]' : (this.hoveredTarget.type === 'crate' ? 'TETHER [Click]' : 'ATTACH [Click]');
+        ctx.font = 'bold 10px Consolas, monospace';
+        const tw = ctx.measureText(tag).width + 10;
+        const tx = this.hoveredTarget.x;
+        const ty = this.hoveredTarget.y - 26;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(tx - tw * 0.5, ty - 11, tw, 16, 4);
+        ctx.fill();
+        ctx.fillStyle = isAttached ? '#fca5a5' : '#bae6fd';
+        ctx.textAlign = 'center';
+        ctx.fillText(tag, tx, ty);
         ctx.restore();
       }
 
@@ -682,6 +723,54 @@
 
         ctx.fillStyle = '#e2e8f0';
         ctx.fillText(h.text, h.x, h.y);
+      }
+      ctx.restore();
+    }
+
+    drawMenuBackdrop(ctx, w, h) {
+      ctx.save();
+      const pivotX = w * 0.5;
+      const pivotY = 50;
+      const len = Math.min(260, h * 0.38);
+      const angle = Math.sin(this.elapsed * 1.4) * 0.55;
+      const bobX = pivotX + Math.sin(angle) * len;
+      const bobY = pivotY + Math.cos(angle) * len;
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(bobX, bobY);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(bobX, bobY, 16, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawParallaxBackdrop(ctx, w, h) {
+      ctx.save();
+      const offset = -(this.camera.x * 0.18) % 240;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+      for (let x = offset - 240; x < w + 240; x += 240) {
+        ctx.fillRect(x, 0, 38, h);
+        ctx.fillRect(x + 90, h * 0.25, 16, h * 0.75);
       }
       ctx.restore();
     }
