@@ -181,6 +181,49 @@
         { x: 840, y: 200, text: 'Tether Heavy Crate, drop right & pull it onto HEAVY PAD!' },
       ],
     },
+    {
+      id: 6,
+      name: 'Multiple Ropes',
+      difficulty: 'Hard+',
+      themeIndex: 5,
+      maxRopes: 3,
+      maxMistakes: null,
+      objective: 'Use multiple simultaneous ropes to air-lift the crate onto the switch, then dual-tether through the corridor.',
+      tips: 'You can hold up to 3 ropes! Press [1]/[2]/[3] to select a rope for [W]/[S] length control. Right-Click an anchor to detach that specific rope.',
+      bounds: { minX: 0, minY: 0, maxX: 1480, maxY: 700 },
+      spawn: { x: 120, y: 400 },
+      goal: { x: 1340, y: 380 },
+      platforms: [
+        { x: 40, y: 420, w: 180, h: 40 },
+        { x: 350, y: 390, w: 140, h: 32 },
+        { x: 670, y: 420, w: 200, h: 40 },
+        { x: 975, y: 0, w: 46, h: 240 },
+        { x: 975, y: 440, w: 46, h: 220 },
+        { x: 1130, y: 420, w: 300, h: 40 },
+        { id: 'L6_G1', x: 1210, y: 270, w: 26, h: 150, isGate: true },
+        { x: 0, y: 660, w: 1480, h: 40 },
+      ],
+      anchors: [
+        { id: 'L6_A1', x: 290, y: 175, kind: 'fixed', label: 'A1' },
+        { id: 'L6_A2', x: 575, y: 155, kind: 'fixed', label: 'A2' },
+        { id: 'L6_A3', x: 895, y: 165, kind: 'fixed', label: 'A3' },
+        { id: 'L6_A4', x: 1085, y: 165, kind: 'fixed', label: 'A4' },
+      ],
+      crates: [
+        { id: 'L6_C1', x: 400, y: 350, w: 40, h: 40, mass: 1.1, surfaceFriction: 0.9 },
+      ],
+      plates: [
+        { id: 'L6_P1', x: 725, y: 410, w: 80, h: 10, gateId: 'L6_G1', requiresHeavy: false },
+      ],
+      hazards: [
+        { x: 220, y: 636, w: 1200, h: 24, kind: 'spikes' },
+        { x: 975, y: 424, w: 46, h: 16, kind: 'spikes' },
+      ],
+      hints: [
+        { x: 460, y: 295, text: 'Tether A2 + Crate together, swing right, then Right-Click Crate to drop it on PAD!' },
+        { x: 990, y: 305, text: 'Attach A3 & A4 together to stabilize, then detach A3' },
+      ],
+    },
   ];
 
   global.Tether = global.Tether || {};
