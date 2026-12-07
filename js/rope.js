@@ -59,11 +59,13 @@
     }
 
     adjustLength(delta) {
+      const prev = this.restLength;
       this.restLength = MathUtil.clamp(
         this.restLength + delta,
         Config.ROPE.MIN_LENGTH,
         Config.ROPE.MAX_LENGTH
       );
+      return this.restLength - prev;
     }
 
     getCurrentDistance() {
@@ -324,6 +326,25 @@
       if (index >= 0 && index < this.ropes.length) {
         this.selectedIndex = index;
       }
+    }
+
+    reel(dir, dt, adjustAll = false) {
+      if (dir === 0 || this.ropes.length === 0) return false;
+      const delta = dir * Config.ROPE.REEL_SPEED * dt;
+      let changed = false;
+      if (adjustAll) {
+        for (let i = 0; i < this.ropes.length; i++) {
+          if (Math.abs(this.ropes[i].adjustLength(delta)) > 1e-4) {
+            changed = true;
+          }
+        }
+      } else {
+        const active = this.getSelectedRope();
+        if (active && Math.abs(active.adjustLength(delta)) > 1e-4) {
+          changed = true;
+        }
+      }
+      return changed;
     }
 
     updateGhosts(dt) {
