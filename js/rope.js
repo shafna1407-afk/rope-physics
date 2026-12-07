@@ -58,6 +58,90 @@
       }
     }
 
+    getVel(end) {
+      return { vx: end.ref.vx || 0, vy: end.ref.vy || 0 };
+    }
+
+    addVel(end, dvx, dvy) {
+      if (end.type === 'anchor') return;
+      end.ref.vx += dvx;
+      end.ref.vy += dvy;
+    }
+
+    solvePositionConstraint(stiffness = 1.0) {
+      if (this.broken) return 0;
+      const pA = this.getPos(this.endA);
+      const pB = this.getPos(this.endB);
+      const dx = pB.x - pA.x;
+      const dy = pB.y - pA.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= this.restLength || dist < 1e-5) return 0;
+
+      const wA = this.getInvMass(this.endA);
+      const wB = this.getInvMass(this.endB);
+      const wSum = wA + wB;
+      if (wSum <= 0) return 0;
+
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const corr = (dist - this.restLength) * stiffness;
+
+      this.applyDelta(this.endA, nx * corr * (wA / wSum), ny * corr * (wA / wSum));
+      this.applyDelta(this.endB, -nx * corr * (wB / wSum), -ny * corr * (wB / wSum));
+      return corr;
+    }
+
+    solveVelocityConstraint() {
+      if (this.broken) return 0;
+      const pA = this.getPos(this.endA);
+      const pB = this.getPos(this.endB);
+      const dx = pB.x - pA.x;
+      const dy = pB.y - pA.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < this.restLength - 0.5 || dist < 1e-5) return 0;
+
+      const wA = this.getInvMass(this.endA);
+      const wB = this.getInvMass(this.endB);
+      const wSum = wA + wB;
+      if (wSum <= 0) return 0;
+
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const vA = this.getVel(this.endA);
+      const vB = this.getVel(this.endB);
+
+      // Positive when endpoints are separating along the rope axis
+      const sepVel = (vB.vx - vA.vx) * nx + (vB.vy - vA.vy) * ny;
+      if (sepVel <= 0) return 0;
+
+      const impulse = sepVel / wSum;
+      this.addVel(this.endA, nx * impulse * wA, ny * impulse * wA);
+      this.addVel(this.endB, -nx * impulse * wB, -ny * impulse * wB);
+      return impulse;
+    }
+
+    updateTension(dt, impulseAccum) {
+      if (this.broken) return;
+      const dist = this.getCurrentDistance();
+      const stretch = Math.max(0, dist - this.restLength);
+      this.stretchRatio = stretch / Math.max(40, this.restLength);
+
+      const weightRef = Config.PLAYER.MASS * Config.GRAVITY * Math.max(dt, 1e-4);
+      const loadFactor = impulseAccum / weightRef;
+      const stretchFactor = this.stretchRatio / Config.ROPE.BREAK_STRETCH_RATIO;
+
+      const rawTension = MathUtil.clamp(Math.max(loadFactor * 0.34, stretchFactor), 0, 1.35);
+      this.tension = MathUtil.lerp(this.tension, rawTension, 1 - Math.exp(-18 * dt));
+
+      if (this.stretchRatio > Config.ROPE.BREAK_STRETCH_RATIO) {
+        this.overstretchTimer += dt;
+        if (this.overstretchTimer >= Config.ROPE.BREAK_TIME) {
+          this.broken = true;
+        }
+      } else {
+        this.overstretchTimer = Math.max(0, this.overstretchTimer - dt * 2.0);
+      }
+    }
     adjustLength(delta) {
       const prev = this.restLength;
       this.restLength = MathUtil.clamp(
@@ -345,6 +429,38 @@
         }
       }
       return changed;
+    }
+
+    solvePositions(stiffness = 1.0) {
+      for (let i = 0; i < this.ropes.length; i++) {
+        this.ropes[i].solvePositionConstraint(stiffness);
+      }
+    }
+
+    solveVelocities(impulseMap) {
+      for (let i = 0; i < this.ropes.length; i++) {
+        const rope = this.ropes[i];
+        const imp = rope.solveVelocityConstraint();
+        if (impulseMap && imp > 0) {
+          impulseMap.set(rope.id, (impulseMap.get(rope.id) || 0) + imp);
+        }
+      }
+    }
+
+    updateTensionsAndBreaks(dt, impulseMap, onBreak) {
+      for (let i = this.ropes.length - 1; i >= 0; i--) {
+        const rope = this.ropes[i];
+        const imp = impulseMap ? (impulseMap.get(rope.id) || 0) : 0;
+        rope.updateTension(dt, imp);
+        rope.updateVisualNodes(dt);
+        if (rope.broken) {
+          const midA = rope.getPos(rope.endA);
+          const midB = rope.getPos(rope.endB);
+          const mid = { x: (midA.x + midB.x) * 0.5, y: (midA.y + midB.y) * 0.5 };
+          this.detachAt(i);
+          if (onBreak) onBreak(rope, mid);
+        }
+      }
     }
 
     updateGhosts(dt) {
