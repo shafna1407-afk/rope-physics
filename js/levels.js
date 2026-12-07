@@ -67,6 +67,44 @@
         { x: 770, y: 350, text: 'Hold [W] to REEL UP onto the high ledge' },
       ],
     },
+    {
+      id: 3,
+      name: 'Swing & Momentum',
+      difficulty: 'Medium',
+      themeIndex: 2,
+      maxRopes: 1,
+      maxMistakes: null,
+      objective: 'Build pendulum momentum and time your release through each obstacle window to chain anchors to the goal.',
+      tips: 'Pump [A]/[D] while swinging. Release [SPACE] on the upswing and immediately click (or press E) on the next anchor!',
+      bounds: { minX: 0, minY: 0, maxX: 1640, maxY: 720 },
+      spawn: { x: 140, y: 380 },
+      goal: { x: 1480, y: 330 },
+      platforms: [
+        { x: 40, y: 400, w: 200, h: 36 },
+        { x: 540, y: 0, w: 52, h: 205 },
+        { x: 540, y: 430, w: 52, h: 250 },
+        { x: 995, y: 0, w: 52, h: 235 },
+        { x: 995, y: 445, w: 52, h: 235 },
+        { x: 1350, y: 370, w: 230, h: 36 },
+        { x: 0, y: 680, w: 1640, h: 40 },
+      ],
+      anchors: [
+        { id: 'L3_A1', x: 380, y: 175, kind: 'fixed', label: 'A1' },
+        { id: 'L3_A2', x: 830, y: 165, kind: 'fixed', label: 'A2' },
+        { id: 'L3_A3', x: 1210, y: 185, kind: 'fixed', label: 'A3' },
+      ],
+      crates: [],
+      plates: [],
+      hazards: [
+        { x: 240, y: 656, w: 1110, h: 24, kind: 'spikes' },
+        { x: 540, y: 414, w: 52, h: 16, kind: 'spikes' },
+        { x: 995, y: 429, w: 52, h: 16, kind: 'spikes' },
+      ],
+      hints: [
+        { x: 380, y: 125, text: 'Swing & detach on the upswing to clear the gap!' },
+        { x: 830, y: 115, text: 'Catch A2 mid-flight and chain to A3' },
+      ],
+    },
   ];
 
   global.Tether = global.Tether || {};

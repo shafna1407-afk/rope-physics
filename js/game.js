@@ -598,7 +598,7 @@
       }
 
       // Player
-      this.player.draw(ctx, this.theme);
+      this.player.draw(ctx, this.theme, this.ropeManager.ropes.length > 0);
 
       // Particles
       this.particles.draw(ctx);

@@ -112,9 +112,23 @@
       }
     }
 
-    draw(ctx, theme) {
+    draw(ctx, theme, showMomentumVector = false) {
       // Motion trail when moving fast
       const speed = Math.hypot(this.vx, this.vy);
+      if (showMomentumVector && speed > 160) {
+        const dirX = this.vx / speed;
+        const dirY = this.vy / speed;
+        const arrowLen = Math.min(70, speed * 0.14);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x + dirX * arrowLen, this.y + dirY * arrowLen);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
       if (speed > 170) {
         for (let i = 0; i < this.trail.length; i++) {
           const p = this.trail[i];
