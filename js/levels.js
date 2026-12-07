@@ -105,6 +105,40 @@
         { x: 830, y: 115, text: 'Catch A2 mid-flight and chain to A3' },
       ],
     },
+    {
+      id: 4,
+      name: 'Moving Anchors',
+      difficulty: 'Medium+',
+      themeIndex: 3,
+      maxRopes: 1,
+      maxMistakes: null,
+      objective: 'Time your tethers to moving overhead anchors and ride the kinetic elevator to reach the portal.',
+      tips: 'Wait for a moving anchor to enter your range ring before attaching. Detach near the end of its travel to land smoothly.',
+      bounds: { minX: 0, minY: 0, maxX: 1650, maxY: 730 },
+      spawn: { x: 140, y: 400 },
+      goal: { x: 1470, y: 320 },
+      platforms: [
+        { x: 40, y: 420, w: 200, h: 36 },
+        { x: 630, y: 465, endX: 630, endY: 315, w: 170, h: 28, speed: 1.1 },
+        { x: 940, y: 430, w: 56, h: 250 },
+        { x: 1330, y: 360, w: 260, h: 36 },
+        { x: 0, y: 685, w: 1650, h: 45 },
+      ],
+      anchors: [
+        { id: 'L4_M1', x: 330, y: 210, endX: 600, endY: 210, speed: 1.1, kind: 'moving', label: 'M1' },
+        { id: 'L4_M2', x: 860, y: 185, endX: 1190, endY: 185, speed: 1.25, phase: 1.2, kind: 'moving', label: 'M2' },
+      ],
+      crates: [],
+      plates: [],
+      hazards: [
+        { x: 240, y: 661, w: 1090, h: 24, kind: 'spikes' },
+        { x: 940, y: 414, w: 56, h: 16, kind: 'spikes' },
+      ],
+      hints: [
+        { x: 465, y: 155, text: 'Wait for M1 to approach, attach & ride across!' },
+        { x: 1025, y: 130, text: 'Reel up if needed & ride M2 over the hazard pillar' },
+      ],
+    },
   ];
 
   global.Tether = global.Tether || {};
