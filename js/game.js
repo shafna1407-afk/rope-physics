@@ -58,6 +58,15 @@
       }
     }
 
+    clearInput() {
+      this.input.left = false;
+      this.input.right = false;
+      this.input.up = false;
+      this.input.down = false;
+      this.input.jumpPressed = false;
+      this.input.shift = false;
+    }
+
     handleResize(w, h) {
       this.camera.setViewport(w, h);
     }
@@ -95,6 +104,22 @@
             this.loadLevel(this.currentLevelIndex, false);
           } else if (e.key === 'Escape' && this.state === 'PAUSED') {
             this.resume();
+          } else if (e.key === 'Escape' && this.state === 'LEVELS' && this.ui) {
+            this.ui.syncMenu();
+            this.ui.showScreen('MENU');
+          } else if ((e.key === 'Enter' || e.key === ' ') && this.state === 'OBJECTIVE') {
+            e.preventDefault();
+            this.beginGameplay();
+          } else if (e.key === 'Enter' && this.state === 'GAMEOVER') {
+            this.loadLevel(this.currentLevelIndex, false);
+          } else if (e.key === 'Enter' && this.state === 'COMPLETE') {
+            const nextIdx = this.currentLevelIndex + 1;
+            if (nextIdx < Levels.length) {
+              this.loadLevel(nextIdx, true);
+            } else if (this.ui) {
+              this.ui.syncMenu();
+              this.ui.showScreen('MENU');
+            }
           }
           return;
         }
@@ -125,6 +150,8 @@
         if (key === 's' || e.key === 'ArrowDown') this.input.down = false;
         if (e.key === 'Shift') this.input.shift = false;
       });
+
+      window.addEventListener('blur', () => this.clearInput());
 
       this.canvas.addEventListener('mousemove', (e) => {
         const rect = this.canvas.getBoundingClientRect();
@@ -241,6 +268,7 @@
     }
 
     loadLevel(index, showObjectiveModal = true) {
+      this.clearInput();
       const safeIdx = MathUtil.clamp(index, 0, Levels.length - 1);
       this.currentLevelIndex = safeIdx;
       const def = Levels[safeIdx];
@@ -288,12 +316,14 @@
 
     pause() {
       if (this.state !== 'PLAYING') return;
+      this.clearInput();
       this.state = 'PAUSED';
       if (this.ui) this.ui.showScreen('PAUSED');
     }
 
     resume() {
       if (this.state !== 'PAUSED') return;
+      this.clearInput();
       this.state = 'PLAYING';
       if (this.ui) this.ui.showScreen('PLAYING');
     }
@@ -312,6 +342,7 @@
       }
 
       if (this.mistakesLeft !== null) this.mistakesLeft = 0;
+      this.clearInput();
       this.state = 'GAMEOVER';
       if (this.ui) {
         this.ui.showGameOver(reason);
@@ -326,6 +357,7 @@
 
     triggerLevelComplete() {
       if (this.state !== 'PLAYING') return;
+      this.clearInput();
       this.state = 'COMPLETE_ANIM';
       this.completeAnimTimer = 0.85;
       this.playSound('win');
