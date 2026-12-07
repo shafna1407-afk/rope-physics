@@ -224,6 +224,54 @@
         { x: 990, y: 305, text: 'Attach A3 & A4 together to stabilize, then detach A3' },
       ],
     },
+    {
+      id: 7,
+      name: 'Master Rope Challenge',
+      difficulty: 'Very Hard',
+      themeIndex: 6,
+      maxRopes: 3,
+      maxMistakes: 3,
+      objective: 'Combine length control, moving platforms, heavy multi-rope hoisting, and momentum timing. Integrity is limited to 3!',
+      tips: 'Use all your skills: lengthen under barriers, use 2 ropes (A2 + Heavy Crate) to hoist the 2.3t weight onto the Heavy Pad, then time M2 -> A3!',
+      bounds: { minX: 0, minY: 0, maxX: 2040, maxY: 740 },
+      spawn: { x: 120, y: 280 },
+      goal: { x: 1890, y: 370 },
+      platforms: [
+        { x: 40, y: 300, w: 180, h: 36 },
+        { x: 310, y: 0, w: 44, h: 330 },
+        { x: 455, y: 470, endX: 605, endY: 470, w: 150, h: 28, speed: 1.15 },
+        { x: 840, y: 460, w: 220, h: 36 },
+        { x: 840, y: 270, w: 210, h: 32 },
+        { x: 1130, y: 460, w: 240, h: 36 },
+        { id: 'L7_G1', x: 1335, y: 310, w: 26, h: 150, isGate: true },
+        { x: 1545, y: 0, w: 46, h: 230 },
+        { x: 1545, y: 440, w: 46, h: 260 },
+        { x: 1760, y: 410, w: 240, h: 40 },
+        { x: 0, y: 700, w: 2040, h: 40 },
+      ],
+      anchors: [
+        { id: 'L7_A1', x: 320, y: 140, kind: 'fixed', label: 'A1' },
+        { id: 'L7_M1', x: 670, y: 165, endX: 910, endY: 165, speed: 1.1, kind: 'moving', label: 'M1' },
+        { id: 'L7_A2', x: 1080, y: 130, kind: 'fixed', label: 'A2' },
+        { id: 'L7_M2', x: 1425, y: 165, endX: 1515, endY: 165, speed: 1.3, kind: 'moving', label: 'M2' },
+        { id: 'L7_A3', x: 1685, y: 165, kind: 'fixed', label: 'A3' },
+      ],
+      crates: [
+        { id: 'L7_C1', x: 890, y: 222, w: 46, h: 46, mass: 2.3, surfaceFriction: 0.86 },
+      ],
+      plates: [
+        { id: 'L7_P1', x: 1175, y: 450, w: 86, h: 10, gateId: 'L7_G1', requiresHeavy: true },
+      ],
+      hazards: [
+        { x: 220, y: 676, w: 1780, h: 24, kind: 'spikes' },
+        { x: 1545, y: 424, w: 46, h: 16, kind: 'spikes' },
+      ],
+      hints: [
+        { x: 332, y: 405, text: 'Lengthen [S] to clear under wall onto moving platform' },
+        { x: 1080, y: 245, text: 'Dual-tether A2 + Heavy Crate to swing it onto HEAVY PAD' },
+        { x: 1568, y: 315, text: 'Time M2 -> A3 through the window!' },
+      ],
+    },
   ];
 
   global.Tether = global.Tether || {};
