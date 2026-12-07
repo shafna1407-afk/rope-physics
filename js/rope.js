@@ -204,6 +204,148 @@
     }
   }
 
+  class DetachedRopeGhost {
+    constructor(nodes, color) {
+      this.nodes = nodes.map((n) => ({ x: n.x, y: n.y, vx: (Math.random() - 0.5) * 40, vy: 20 }));
+      this.color = color;
+      this.life = 0.35;
+      this.maxLife = 0.35;
+    }
+
+    update(dt) {
+      this.life -= dt;
+      for (let i = 0; i < this.nodes.length; i++) {
+        this.nodes[i].vy += 260 * dt;
+        this.nodes[i].x += this.nodes[i].vx * dt;
+        this.nodes[i].y += this.nodes[i].vy * dt;
+      }
+    }
+
+    draw(ctx) {
+      if (this.life <= 0 || this.nodes.length < 2) return;
+      const alpha = Math.max(0, this.life / this.maxLife) * 0.75;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(this.nodes[0].x, this.nodes[0].y);
+      for (let i = 1; i < this.nodes.length; i++) {
+        ctx.lineTo(this.nodes[i].x, this.nodes[i].y);
+      }
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  class RopeManager {
+    constructor(maxRopes = 1) {
+      this.maxRopes = maxRopes;
+      this.ropes = [];
+      this.ghosts = [];
+      this.selectedIndex = 0;
+      this.nextId = 1;
+    }
+
+    reset(maxRopes) {
+      this.maxRopes = maxRopes || 1;
+      this.ropes = [];
+      this.ghosts = [];
+      this.selectedIndex = 0;
+      this.nextId = 1;
+    }
+
+    getAttachedRefs() {
+      const set = new Set();
+      for (let i = 0; i < this.ropes.length; i++) {
+        set.add(this.ropes[i].endB.ref);
+      }
+      return set;
+    }
+
+    findRopeByTarget(ref) {
+      return this.ropes.findIndex((r) => r.endB.ref === ref || r.endA.ref === ref);
+    }
+
+    attach(endA, endB, initialLength) {
+      const existing = this.findRopeByTarget(endB.ref);
+      if (existing !== -1) {
+        return { action: 'already_attached', index: existing };
+      }
+
+      if (this.ropes.length >= this.maxRopes) {
+        // Detach the oldest rope in single-rope mode to feel snappy; block in multi-rope mode
+        if (this.maxRopes === 1) {
+          this.detachAt(0);
+        } else {
+          return { action: 'limit_reached' };
+        }
+      }
+
+      const rope = new Rope(this.nextId++, endA, endB, initialLength);
+      this.ropes.push(rope);
+      this.selectedIndex = this.ropes.length - 1;
+      return { action: 'attached', rope, index: this.selectedIndex };
+    }
+
+    detachAt(index) {
+      if (index < 0 || index >= this.ropes.length) return null;
+      const [removed] = this.ropes.splice(index, 1);
+      // Player and crate velocities remain untouched so pendulum momentum carries naturally
+      this.ghosts.push(new DetachedRopeGhost(removed.nodes, removed.getColor()));
+      if (this.selectedIndex >= this.ropes.length) {
+        this.selectedIndex = Math.max(0, this.ropes.length - 1);
+      }
+      return removed;
+    }
+
+    detachLatest() {
+      if (this.ropes.length === 0) return null;
+      const idx = MathUtil.clamp(this.selectedIndex, 0, this.ropes.length - 1);
+      return this.detachAt(idx);
+    }
+
+    detachAll() {
+      const removed = [];
+      while (this.ropes.length > 0) {
+        removed.push(this.detachAt(this.ropes.length - 1));
+      }
+      return removed;
+    }
+
+    getSelectedRope() {
+      if (this.ropes.length === 0) return null;
+      const idx = MathUtil.clamp(this.selectedIndex, 0, this.ropes.length - 1);
+      return this.ropes[idx];
+    }
+
+    selectRope(index) {
+      if (index >= 0 && index < this.ropes.length) {
+        this.selectedIndex = index;
+      }
+    }
+
+    updateGhosts(dt) {
+      for (let i = this.ghosts.length - 1; i >= 0; i--) {
+        this.ghosts[i].update(dt);
+        if (this.ghosts[i].life <= 0) {
+          this.ghosts.splice(i, 1);
+        }
+      }
+    }
+
+    drawAll(ctx) {
+      for (let i = 0; i < this.ghosts.length; i++) {
+        this.ghosts[i].draw(ctx);
+      }
+      for (let i = 0; i < this.ropes.length; i++) {
+        this.ropes[i].draw(ctx, i === this.selectedIndex);
+      }
+    }
+  }
+
   global.Tether = global.Tether || {};
   global.Tether.Rope = Rope;
+  global.Tether.RopeManager = RopeManager;
 })(window);
