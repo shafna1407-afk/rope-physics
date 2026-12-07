@@ -139,6 +139,48 @@
         { x: 1025, y: 130, text: 'Reel up if needed & ride M2 over the hazard pillar' },
       ],
     },
+    {
+      id: 5,
+      name: 'Heavy Objects',
+      difficulty: 'Hard',
+      themeIndex: 4,
+      maxRopes: 1,
+      maxMistakes: null,
+      objective: 'Pull the light crate onto Pad 1, climb up to tether the 2.2t heavy crate, and pull it down onto the Heavy Pad.',
+      tips: 'Click a crate center ring to tether to it. Use gravity and ledge drops to haul heavy loads!',
+      bounds: { minX: 0, minY: 0, maxX: 1500, maxY: 700 },
+      spawn: { x: 100, y: 440 },
+      goal: { x: 1370, y: 420 },
+      platforms: [
+        { x: 40, y: 460, w: 500, h: 40 },
+        { id: 'L5_G1', x: 500, y: 310, w: 26, h: 150, isGate: true },
+        { x: 730, y: 460, w: 180, h: 40 },
+        { x: 730, y: 270, w: 240, h: 32 },
+        { x: 970, y: 460, w: 480, h: 40 },
+        { id: 'L5_G2', x: 1230, y: 310, w: 26, h: 150, isGate: true },
+        { x: 0, y: 660, w: 1500, h: 40 },
+      ],
+      anchors: [
+        { id: 'L5_A1', x: 630, y: 210, kind: 'fixed', label: 'A1' },
+        { id: 'L5_A2', x: 870, y: 115, kind: 'fixed', label: 'A2' },
+      ],
+      crates: [
+        { id: 'L5_C1', x: 200, y: 422, w: 38, h: 38, mass: 0.65, surfaceFriction: 0.92 },
+        { id: 'L5_C2', x: 800, y: 222, w: 48, h: 48, mass: 2.2, surfaceFriction: 0.86 },
+      ],
+      plates: [
+        { id: 'L5_P1', x: 400, y: 450, w: 68, h: 10, gateId: 'L5_G1', requiresHeavy: false },
+        { id: 'L5_P2', x: 1015, y: 450, w: 88, h: 10, gateId: 'L5_G2', requiresHeavy: true },
+      ],
+      hazards: [
+        { x: 540, y: 636, w: 190, h: 24, kind: 'spikes' },
+        { x: 910, y: 636, w: 60, h: 24, kind: 'spikes' },
+      ],
+      hints: [
+        { x: 270, y: 365, text: 'Click Light Crate to tether & drag it onto PAD' },
+        { x: 840, y: 200, text: 'Tether Heavy Crate, drop right & pull it onto HEAVY PAD!' },
+      ],
+    },
   ];
 
   global.Tether = global.Tether || {};
